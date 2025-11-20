@@ -1,175 +1,545 @@
-# React Native
+# 초기 프로젝트 세팅
 
-## 1. 기본 상식
+## 1. tsconfig.json
 
-- Android App 개발시 `Native 로 개발` : Java, Kotlin 등 (윈도우, Mac, Linux)
-- IOS App 개발시 `Native 로 개발` : Object-C, Swift 등 (윈도우 X, Mac, Linux X)
-- Hybrid 앱 : `웹 앱 + Native 의 일반 기능` (앱 마켓에 등록 가능)
-- 웹 앱 : `HTML, CSS, JavaScript` (앱 마켓에 등록 불가)
+```json
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "types": ["react-native"],
+    "lib": ["es2019"],
+    "allowJs": true,
+    "jsx": "react-native",
+    "noEmit": true,
+    "isolatedModules": true,
+    "strict": true,
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "extends": "@react-native/typescript-config",
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["**/node_modules", "**/Pods"]
+}
+```
 
-## 2. 정보 전달 및 마켓등록을 위한 추천 솔루션
+## 2. `.eslintrc.js` 설정
 
-- 공통적으로 IOS, Android 개발 가능
-- `Flutter` : 구글의 `Dart` 언어로 개발
-- `React Native` : `React, html, css, ts, 자체 컴포넌트` 로 개발 (개념상 하이브리드)
+```js
+module.exports = {
+  root: true,
+  extends: '@react-native',
+  rules: {
+    '@react-native/no-deep-imports': 'off',
+    '@typescript-eslint/no-unused-vars': 'off',
+  },
+};
+```
 
-## 3. RN 제작 도구 종류
+## 3. 테스트 해보기
 
-- Expo : 자료정리 및 활용이 쉽다.
-- `React Native Cli`
+### 3.1. `Android Studio` > `More action` > `Virtual Device Manager` 선택
 
-## 4. choco 환경 설정
+### 3.2. `AVM 실행`
 
-- 최신 버전은 절대로 배제하고, 안정화 버전을 사용함.
-- https://velog.io/@it-ju/React-native-cli-개발환경-세팅하기
-- https://reactnative.dev/docs/set-up-your-environment
+## 4. `리액트 앱` 실행
 
-### 4.1. choco 설치 및 환경 확인
-
-- 윈도우 검색 > `Power Shell` 관리자 모드로 실행
-- https://chocolatey.org/install
-- 아래 문장을 Power Shell 에 입력후 엔터
+### 4.1. 청소하기
 
 ```bash
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+cd android
+
+./gradlew clean
+
+cd ..
 ```
 
-- 설치 후 확인
+### 4.2. 실행하기
 
 ```bash
-choco 엔터
+npx react-native run-android
 ```
 
-- 결과 확인 : 버전 출력 꼭 확인
+## 5. App.tsx 살펴보기
+
+```tsx
+import React from 'react';
+import { Text, View } from 'react-native';
+
+const App = () => {
+  return (
+    <View>
+      <Text>안녕하세요.</Text>
+    </View>
+  );
+};
+
+export default App;
+```
+
+## 6. 컴포넌트 살펴보기
+
+- https://reactnative.dev/docs/components-and-apis
+
+## 7. 프로젝트 폴더 구성 (일반적)
+
+- `/src` 폴더 생성
+- `/src/assets` 폴더 생성
+- `/src/utils` 폴더 생성
+- `/src/apis` 폴더 생성
+- `/src/components` 폴더 생성
+- `/src/screens` 폴더 생성 (page 역할)
+- `/src/navigations` 폴더 생성 (라우터 역할)
+
+### 7.1. 기본 페이지 생성
+
+- `/src/screens/HomeScreen.tsx` 파일 생성
+
+```tsx
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const HomeScreen = () => {
+  return (
+    <SafeAreaView style={style.container}>
+      <View style={style.title}>
+        <Text style={style.text}>Home Screen</Text>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// css
+const style = StyleSheet.create({
+  container: {
+    backgroundColor: 'aqua',
+    flex: 1,
+  },
+  title: {
+    backgroundColor: 'orange',
+    flex: 0.5,
+  },
+  text: {
+    backgroundColor: 'yellow',
+  },
+});
+
+export default HomeScreen;
+```
+
+- `App.tsx` 에 `HomeScreen` 출력
+
+```tsx
+import React from 'react';
+import HomeScreen from './src/screens/HomeScreen';
+
+const App = () => {
+  return <HomeScreen />;
+};
+
+export default App;
+```
+
+## 8. 컴포넌트 살펴보기
+
+### 8.1. View
+
+- DIV 태그라고 생각하자
+- 웹과는 다르게 div 태그에 직접 글자를 작성할 수 없다.
+
+### 8.2. Text
+
+- https://reactnative.dev/docs/text
+- 만약 글자를 입력하면 <Text> 컴포넌트에 배치한다.
+
+### 8.3. Button
+
+- https://reactnative.dev/docs/button
+- 버튼 역할을 한다.
+
+```tsx
+<Button title="버튼이름" onPress={() => console.log('클릭')} />
+```
+
+### 8.4. TextInput
+
+- https://reactnative.dev/docs/textInputon
+
+```tsx
+import React, { useState } from 'react';
+import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const HomeScreen = () => {
+  const [name, setName] = useState('');
+  const handleChange = (text: string) => {
+    setName(text);
+  };
+
+  return (
+    <SafeAreaView style={style.container}>
+      <View style={style.title}>
+        <Text style={style.text}>Home Screen</Text>
+        <View>
+          <Text>이름 : {name}</Text>
+          <Button title="버튼이름" onPress={() => console.log('클릭')} />
+          <TextInput
+            style={style.input}
+            value={name}
+            onChangeText={handleChange}
+          />
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// css
+const style = StyleSheet.create({
+  container: {},
+  title: {},
+  text: {},
+  input: {
+    flex: 0.5,
+    borderWidth: 2,
+    color: '#000',
+  },
+});
+
+export default HomeScreen;
+```
+
+## 9. Screen 이동하기
+
+### 9.1. screen 사전준비
+
+- `/src/screens/HomeScreen.tsx`
+
+```tsx
+import React, { useState } from 'react';
+import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const HomeScreen = () => {
+  return (
+    <SafeAreaView style={style.container}>
+      <View>
+        <Text>Home Screen</Text>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// css
+const style = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'aqua',
+  },
+});
+
+export default HomeScreen;
+```
+
+- `/src/screens/AboutHomeScreen.tsx` 파일 생성
+
+```tsx
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const AboutHomeScreen = () => {
+  return (
+    <SafeAreaView style={style.container}>
+      <View>
+        <Text>About Home Screen</Text>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// css
+const style = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'orange',
+  },
+});
+
+export default AboutHomeScreen;
+```
+
+- `/src/screens/LoginHomeScreen.tsx` 파일 생성
+
+```tsx
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const LoginHomeScreen = () => {
+  return (
+    <SafeAreaView style={style.container}>
+      <View>
+        <Text>Login Home Screen</Text>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// css
+const style = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'yellow',
+  },
+});
+
+export default LoginHomeScreen;
+```
+
+### 9.2. npm 설치하기
+
+- https://reactnavigation.org/docs/getting-started/
+- https://reactnative.dev/docs/navigation
+- [블로그 참조](https://velog.io/@slobber/React-native-navigation-%EC%9D%B4%EC%9A%A9%ED%95%98%EC%97%AC-%EA%B0%9C%EB%B0%9C%ED%95%98%EA%B8%B0)
+- npm 의 각 라이브러리 버전을 주의해서 설치
 
 ```bash
-Chocolatey v2.5.1
-Please run 'choco --help' or 'choco <command> --help' for help menu.
+# Navigation 패키지 설치 (safe-area-context 제외)
+npm install @react-navigation/native@6.1.18
+npm install @react-navigation/stack@6.4.1
+npm install @react-native-masked-view/masked-view@0.3.1
+npm install react-native-gesture-handler@2.20.0
+npm install react-native-screens@3.34.0
 ```
 
-- JDK 설치 : Java Development Kit
-- nodejs 가 없으면 아래 실행
+### 9.3. 필수 설정
+
+- `/index.js` 수정
+
+```js
+/**
+ * @format
+ */
+import 'react-native-gesture-handler'; // 추가된 라이브러리
+import { AppRegistry } from 'react-native';
+import App from './App';
+import { name as appName } from './app.json';
+
+AppRegistry.registerComponent(appName, () => App);
+```
+
+### 9.4. `MainActivity.kt 업데이트`
+
+- `/android/app/src/main/java/com/앱명/MainActivity.kt`
+
+```txt
+package com.tilapp
+
+// 추가
+import android.os.Bundle
+
+import com.facebook.react.ReactActivity
+import com.facebook.react.ReactActivityDelegate
+import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
+import com.facebook.react.defaults.DefaultReactActivityDelegate
+
+class MainActivity : ReactActivity() {
+
+  /**
+   * Returns the name of the main component registered from JavaScript. This is used to schedule
+   * rendering of the component.
+   */
+  override fun getMainComponentName(): String = "tilapp"
+
+  /**
+   * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
+   * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
+   */
+  override fun createReactActivityDelegate(): ReactActivityDelegate =
+      DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+
+  // 추가
+   override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(null)
+  }
+}
+```
+
+## 10. 라이브러리 알아보기
+
+### 10.1. @react-navigation/native
+
+- React Navigation의 핵심 패키지
+- 화면 간 이동(라우팅) 기본 기능 제공
+- 웹의 React Router 같은 역할
+
+### 10.2. @react-navigation/stack
+
+- 스택 네비게이션 제공
+- 화면을 쌓아올리는 방식 (A → B → C)
+- iOS/Android 네이티브 전환 애니메이션
+- 뒤로가기 시 이전 화면으로 복귀
+
+### 10.3. @react-native-masked-view/masked-view
+
+- 헤더 애니메이션 효과에 필요
+- Stack Navigator의 헤더 전환 효과
+- 화면 전환 시 부드러운 시각 효과
+
+### 10.4. react-native-gesture-handler
+
+- 제스처 인식 (스와이프, 드래그 등)
+- 뒤로가기 스와이프 제스처
+- 네이티브 수준의 터치 성능
+- React Native 기본 터치보다 성능 좋음
+
+### 10.5. react-native-screens
+
+- 네이티브 화면 최적화
+- 메모리 사용량 감소
+- 화면 전환 성능 향상
+- iOS/Android 네이티브 스크린 활용
+
+### 10.6. react-native-safe-area-context (이미 설치됨)
+
+- 안전 영역 관리
+- 노치, 상태바, 홈 인디케이터 영역 회피
+- iPhone X 이상, Android 노치폰 대응
+
+## 11. 적용하기
+
+- `App.tsx` 에 설정
+
+```tsx
+import React from 'react';
+import { View } from 'react-native';
+
+function App() {
+  return <View>App</View>;
+}
+
+export default App;
+```
+
+### 11.1. Stack 만들기
+
+- 기본 Screen 구조를 생성함
+- `/src/navigations/RootkNavigator.tsx`
+
+```tsx
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import HomeScreen from '../screens/HomeScreen';
+
+const Stack = createStackNavigator();
+
+export const RootNavitator = () => {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Home">
+        <Stack.Screen
+          name="Home"
+          component={HomeScreen}
+          options={{
+            title: '홈',
+            headerStyle: { backgroundColor: '#007AFF' },
+            headerTintColor: '#fff',
+          }}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+};
+```
+
+### 11.2. App.tsx 에 출력하기
+
+```tsx
+import React from 'react';
+import { RootNavitator } from './src/navigations/RootNavigator';
+
+function App() {
+  return <RootNavitator />;
+}
+
+export default App;
+```
+
+## 12. `오류 발생 처리`
+
+### 12.1. 단계 1
+
+- 터미널에서 `android 폴더`로 이동
 
 ```bash
-choco install -y nodejs-lts microsoft-openjdk17
+# Android 폴더로 이동
+cd android
+
+# gradle 캐시 정리
+./gradlew clean
+
+# 빌드 폴더 삭제
+rm -rf app/build
+rm -rf app/.cxx
+rm -rf build
 ```
 
-- nodejs 가 있으면 아래를 실행함.
+### 12.2. 단계 2
+
+- 터미널에서 `프로젝트 폴더`로 이동
 
 ```bash
-choco install -y microsoft-openjdk17
+cd ..
 ```
 
-## 5. Android Studio 설치
-
-### 5.1. 다운로드
-
-- https://developer.android.com/studio?hl=ko
-- 설치파일 다운로드 후 exe 를 실행함.
-- 기본 설정 변경하지 말고 설치하자.
-
-### 5.2. Android SDK 및 버전별 설치
-
-- 최초 설치 이후 설정 화면 > `Welcome to Android` > 아래의 `More Action 메뉴` 선택
-- `SDK Manager` 메뉴 진입
-
-### 5.3. SDK Manger 관련
-
-- `Show Package Details 체크` 활성
-
-- Android API 35("VanillaIceCream")
-
-```
-  Android SDK Platform 35
-  Intel x86_64 Atom System Image
-  Google APIs Intel x86_64 Atom System Image
-  Google Play Intel x86_64 Atom System Image
-```
-
-- Android 14.0("UpsideDownCake")
-
-```
-Android SDK Platform 34
-Intel x86_64 Atom System Image
-Google APIs Intel x86_64 Atom System Image
-Google Play Intel x86_64 Atom System Image
-```
-
-- Android 13.0("Tiramisu")
-
-```
-Android SDK Platform 33
-Intel x86_64 Atom System Image
-Google APIs Intel x86_64 Atom System Image
-Google Play Intel x86_64 Atom System Image
-```
-
-#### 2.4. SDK Tools 세팅
-
-- Android SDK Buil-Tools 36-rc5
-- NDK
-- CMake
-- Android Emulator
-- Android Emulator hypervisor driver
-- Android SDK Platform-Tools
-- Google Play Service
-
-### 5.4. Android SDK Location 를 복사해 둠.
-
-```
-C:\Users\user\AppData\Local\Android\Sdk
-```
-
-### 5.5. Android Virtual Device 설정
-
-- 가상 안드로이드 기기를 테스트 하기 위한 에뮬레이터
-- `시작화면 > More Action > Virtual Machine Manager 실행` 후 `기기 추가`
-- `Pixcel 7` 선택 > 이름 적당히 줌. > Play 버튼 실행
-
-## 6. Window 에서 JDK 를 인식하도록 `Path` 를 설정
-
-### 6.1. `환경변수설정` 진입
-
-- 윈도우 하단 툴바에서 `시스템 환경 변수 편집` 입력 후 검색(띄워쓰기)
-- `시스템 환경 윈도우` 하단 > `환경변수...` 버튼 클릭
-- `시스템 변수` 목록 > `새로만들기...` 버튼 클릭
-- `변수이름` 항목 : `ANDROID_HOME` 정확히 타이핑
-- `변수값` 항목 : `C:\Users\user\AppData\Local\Android\Sdk` 정확히 타이핑
-- 확인 버튼으로 등록하기
-
-### 6.2. `path` 추가 및 수정
-
-- `시스템 변수` 목록 > `Path` 항목 선택 수정 또는 더블 클릭
-- `환경 변수 편집` 윈도우가 출력됨.
-- `새로만들기` 버튼 클릭.
-- `%ANDROID_HOME%\platform-tools` 입력
-- 확인 버튼 선택
-- 여러 번의 확인 버튼으로 완료함.
-
-### 6.3. 환경 설정 내용 확인
+### 12.3. 단계 3
 
 ```bash
-Get-ChildItem -Path Env:\     엔터
+# node_modules와 캐시 삭제
+rm -rf node_modules
+rm -rf package-lock.json
+
+# 재설치
+npm install
+
 ```
 
+### 12.4. 단계 4
+
 ```bash
-adb --version     엔터
+# 패키지 재설치
+npm uninstall react-native-gesture-handler
+
+#최신 버전으로
+npm install react-native-gesture-handler@latest
 ```
 
-### 6.4. PC 재부팅하기
-
-## 7. React Native 프로젝트 생성
-
-### 7.1. 절대로 한글 폴더 사용 금지
-
-### 7.2. 절대로 특수문자가 포함된 앱 이름은 배제함.
-
-### 7.3. 프로젝트 생성 명령
+### 12.5. 단계 5
 
 ```bash
-npx @react-native-community/cli init
+#최신 버전으로
+npm install react-native-screens@latest
 ```
 
+### 12.6. 단계 6
+
 ```bash
-How would you like to name the app? ... 영어소문자 프로젝트명
+# Android 폴더로 이동
+cd android
+
+# gradle 캐시 정리
+./gradlew clean
+```
+
+### 12.7. 단계 7
+
+```bash
+cd ..
+
+npx react-native run-android
 ```

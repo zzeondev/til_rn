@@ -372,6 +372,11 @@ class MainActivity : ReactActivity() {
 
 ## 10. 라이브러리 알아보기
 
+### 10.0. 수업용 github 주소
+
+- 세팅은 반드시 위의 과정으로 해야 버전오류가 없음
+- https://github.com/devgreact/til-rna-app
+
 ### 10.1. @react-navigation/native
 
 - React Navigation의 핵심 패키지
@@ -460,17 +465,40 @@ export const RootNavitator = () => {
 ### 11.2. App.tsx 에 출력하기
 
 ```tsx
+import { NavigationContainer } from '@react-navigation/native';
 import React from 'react';
-import { RootNavitator } from './src/navigations/RootNavigator';
+import ScreenStackNavigator from './src/navigations/ScreenStackNavigator';
 
 function App() {
-  return <RootNavitator />;
+  return (
+    <NavigationContainer>
+      <ScreenStackNavigator />
+    </NavigationContainer>
+  );
 }
 
 export default App;
 ```
 
+### 11.3. 필수 설정
+
+- `/index.js` 수정
+
+```js
+/**
+ * @format
+ */
+import { AppRegistry } from 'react-native';
+import App from './App';
+import { name as appName } from './app.json';
+
+import 'react-native-gesture-handler'; // 추가된 라이브러리
+AppRegistry.registerComponent(appName, () => App);
+```
+
 ## 12. `오류 발생 처리`
+
+- `Metoro Cli` 닫고 실행
 
 ### 12.1. 단계 1
 
@@ -542,4 +570,409 @@ cd android
 cd ..
 
 npx react-native run-android
+```
+
+## 13. Stack 이동하기
+
+- `/src/screens/HomeScreen.tsx` 추가
+
+```tsx
+import React from 'react';
+import { Button, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const HomeScreen = ({ navigation }: { navigation: any }) => {
+  return (
+    <SafeAreaView style={style.container}>
+      <View>
+        <Text>Home Screen</Text>
+        <Button
+          title={'About 이동'}
+          onPress={() => navigation.navigate('About')}
+        />
+        <Button
+          title={'WebView 이동'}
+          onPress={() => navigation.navigate('WebView')}
+        />
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// css
+const style = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'aqua',
+  },
+});
+
+export default HomeScreen;
+```
+
+## 14. Webview 적용하기
+
+### 14.1. 설치
+
+```bash
+npm install react-native-webview
+```
+
+```bash
+cd android
+./gradlew clean
+```
+
+```bash
+cd..
+```
+
+### 14.2. 에스트용 React/Next 웹 프로젝트 생성
+
+```bash
+npm create vite@latest .
+```
+
+- 프로젝트 실행 후 주소를 `http://192.168.0.번호:5173`
+- `/vite.config.js` 업데이트
+
+```js
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: true, // ← 외부 접근 허용
+    port: 5173, // ← 원하는 포트
+  },
+});
+```
+
+### 14.3. WebView 에 웹 화면 출력시키기
+
+- `/src/screens/WebViewScreen.tsx` 업데이트
+
+```tsx
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import WebView from 'react-native-webview';
+
+const WebViewScreen = () => {
+  // 보여줄 웹 주소
+  //   const webUrl = 'https://project-ara.vercel.app';
+  const webUrl = 'http://192.168.0.33:5173';
+
+  return (
+    <SafeAreaView style={style.container}>
+      <WebView source={{ uri: webUrl }} />
+    </SafeAreaView>
+  );
+};
+
+// css
+const style = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'yellowgreen',
+  },
+});
+
+export default WebViewScreen;
+```
+
+### 14.4. 로딩 인디케이터 적용하기
+
+```tsx
+import React from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import WebView from 'react-native-webview';
+
+const WebViewScreen = () => {
+  // 보여줄 웹 주소
+  // const webUrl = 'https://project-ara.vercel.app';
+  const webUrl = 'http://192.168.0.33:5173';
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <WebView
+        style={styles.webview}
+        source={{ uri: webUrl }} // webview 에 보여줄 주소
+        startInLoadingState={true} // webview 로딩 인디케이터 표시
+        // 로딩 중일 때 보여줄 내용
+        renderLoading={() => (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#0000ff" />
+          </View>
+        )}
+      />
+    </SafeAreaView>
+  );
+};
+
+// css
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'blue',
+  },
+  webview: {
+    flex: 1,
+  },
+  loadingContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+});
+
+export default WebViewScreen;
+```
+
+## 15. `WebView` 와 `JS` 연동
+
+### 15.1. 웹서비스 사이트
+
+- Next.js , React 프로젝트 코드 예제
+
+```tsx
+import { useEffect, useState } from 'react';
+import './App.css';
+
+function App() {
+  // 전달받은 메시지 확인용 state
+  const [message, setMessage] = useState('');
+
+  // Native 로 메시지 보내기
+  // 시간을 메시지로 보냄
+  const handleTime = () => {
+    (window as any).ReactNativeWebView?.postMessage(new Date().toISOString());
+  };
+  // "INIT_DATA"을 메시지로 보냄
+  const handleCount = () => {
+    (window as any).ReactNativeWebView?.postMessage('INIT_DATA');
+  };
+
+  // 메시지를 받아들이는 리액트, 또는 Next 컨텐츠 컴포넌트
+  const handleMessage = (event: MessageEvent) => {
+    try {
+      // 메세지로 전달된 원본 데이터
+      const rawData = event.data;
+
+      // 타입 체크
+      const data = typeof rawData === 'string' ? JSON.parse(rawData) : rawData;
+      if (!data) {
+        return;
+      }
+
+      // 전달된 data 는  type 과 payload 속성이 존재함
+      // type 의 단어들은 알아서 규칙을 정하면 됨
+      if (data.type === 'INIT_DATA') {
+        setMessage(`${data.payload.message}`);
+      } else if (data.type === 'UPDATE_COUNT') {
+        setMessage(`UPDATE : ${data.payload.count}`);
+      }
+    } catch (error) {
+      console.log('메시지 파싱 에러 : ', error);
+      setMessage(`ERROR : ${error}`);
+    }
+  };
+
+  // 화면에 보이면 addEventListener 로 이벤트 핸들러 등록
+  useEffect(() => {
+    window.addEventListener('message', handleMessage);
+
+    // 클린업 함수 : 화면에서 사라지면 이벤트 핸들러는 해제해주셔야 합니다.
+    return () => {
+      window.removeEventListener('message', handleMessage);
+    };
+  }, []);
+
+  return (
+    <div>
+      <div>전달받은 메세지 : {message}</div>
+      <div className="flex flex-col gap-5 justify-between">
+        <button className="border" onClick={handleTime}>
+          날짜 보내기
+        </button>
+        <button className="border" onClick={handleCount}>
+          Count 초기화 보내기
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default App;
+```
+
+### 15.2. React Native 적용
+
+```tsx
+import React, { useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import WebView from 'react-native-webview';
+
+const WebViewScreen = () => {
+  // 보여줄 웹 주소
+  //   const webUrl = 'https://project-ara.vercel.app';
+  const webUrl = 'http://192.168.0.33:5173';
+
+  // WebView 의 url 에 있는 페이지가 모두 로딩이 되었는지 체크
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  // 어떤 WebView를 대상으로 메시지 체크를 할 것인가?
+  const webViewRef = useRef<WebView>(null);
+  // count state 관련
+  const [count, setCount] = useState<number>(0);
+  // 전달 받은 message 관련
+  const [message, setMessage] = useState<string>('');
+
+  // 웹 뷰로 데이터를 보내는 함수
+  const sendDataWeb = (data: any) => {
+    const messageData = JSON.stringify(data);
+    webViewRef.current?.injectJavaScript(`
+      window.postMessage('${messageData}', '*');
+      true;
+    `);
+  };
+
+  // 웹 뷰로 부터 데이터를 받는 함수
+  const onMessage = (event: any) => {
+    const data = event.nativeEvent.data;
+    console.log(data);
+
+    if (data === 'load') {
+      setIsLoaded(true);
+      // 모두 준비가 되었으니 Webview 로 메시지를 보내준다.
+      sendDataWeb({ type: 'INIT_DATA', payload: { message: 'Hellow Next!' } });
+      return;
+    }
+    // Webview 에서 INIT_DATA 글자가 전송된 경우
+    if (data === 'INIT_DATA') {
+      setCount(0);
+      return;
+    }
+    // 날짜가 전송된 경우
+    setMessage(data);
+  };
+
+  // 버튼 클릭시 count 값을 1 올려주고, 데이터 전송
+  const handleButtonClick = () => {
+    const temp = count + 1;
+    setCount(temp);
+    // Webview 로 전송
+    sendDataWeb({ type: 'UPDATE_COUNT', payload: { count: temp } });
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <WebView
+        ref={webViewRef}
+        onMessage={onMessage}
+        injectedJavaScript={`
+            window.ReactNativeWebView.postMessage('load');
+            window.addEventListener('message', function(event){
+                try {
+                    const data = JSON.parse(event.data);
+                    if(data.type === 'UPDATE_COUNT' ) {
+                        // 웹페이지에서 카운트 데이터 처리
+                        console.log('Count updated : ', data.payload.count)
+                    }
+                } catch (e) { 
+                 console.log(e)
+                }
+            });
+            true;
+        `}
+        style={styles.webview}
+        source={{ uri: webUrl }} // webview 에 보여줄 주소
+        startInLoadingState={true} // webview 로딩 인디케이터 표시
+        // 로딩 중일 때 보여줄 내용
+        renderLoading={() => (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#0000ff" />
+          </View>
+        )}
+      />
+      <View style={styles.messageContainer}>
+        <Text>{message}</Text>
+      </View>
+      <View style={styles.control}>
+        <TouchableOpacity
+          style={styles.roundButton}
+          onPress={handleButtonClick}
+        >
+          <Text style={styles.buttonTxt}>{count}</Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// css
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'blue',
+  },
+  webview: {
+    flex: 1,
+  },
+  loadingContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  messageContainer: {
+    position: 'absolute',
+    bottom: 100,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    padding: 10,
+    borderRadius: 5,
+  },
+  control: {
+    position: 'absolute',
+    bottom: 20,
+    right: 20,
+    zIndex: 1,
+  },
+  roundButton: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: 'red',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonTxt: {
+    color: '#ffffff',
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+});
+
+export default WebViewScreen;
 ```

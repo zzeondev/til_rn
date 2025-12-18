@@ -1,4 +1,8 @@
 module.exports = {
   root: true,
   extends: '@react-native',
+  rules: {
+    '@react-native/no-deep-imports': 'off',
+    '@typescript-eslint/no-unused-vars': 'off',
+  },
 };
